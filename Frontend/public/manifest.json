@@ -1,0 +1,16 @@
+{
+  "short_name": "Careerly",
+  "name": "Careerly | Online Job Portal",
+  "icons": [
+    {
+      "src": "careerly-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#1d5d49",
+  "background_color": "#fbfaf6"
+}
