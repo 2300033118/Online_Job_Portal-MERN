@@ -1,46 +1,123 @@
 # Online Job Portal System
 
-A MERN Stack student-level project for public job browsing and role-based job seeker, recruiter, and administrator workflows.
-
-## Folder Structure
-
-- `Frontend/` — Create React App frontend with React Router, Axios, and normal CSS.
-- `Backend/` — Node.js and Express REST API with Mongoose, JWT, bcrypt, and Multer.
+A MERN-stack job portal that connects job seekers with opportunities and gives recruiters tools to publish roles and review applicants. The application provides role-based workflows for `JOB_SEEKER`, `RECRUITER`, and `ADMIN`.
 
 ## Features
 
-- Job seekers can browse and search jobs, apply, and track application status.
-- Recruiters can manage job postings and review applications.
-- Administrators can manage users and job postings.
-- Role values are `JOB_SEEKER`, `RECRUITER`, and `ADMIN`.
+- **Public job search:** browse, search, filter, and view job listings.
+- **Job seekers:** create an account, apply with an optional cover letter and resume, and track application status.
+- **Recruiters:** create, edit, and delete their own job listings; review applicants, download resumes, and update application status.
+- **Administrators:** manage user roles and remove job listings.
+- **Authentication and access control:** JWT-based sessions, hashed passwords, role-protected API routes, and login rate limiting.
+- **Resume handling:** optional PDF, DOC, or DOCX uploads, limited to 5 MB.
+- Application statuses: `SUBMITTED`, `REVIEWING`, `SHORTLISTED`, `REJECTED`, and `HIRED`.
 
-## Development Warning
+## Technologies
 
-Development-only administrator access is restricted to the backend and disabled in production.
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, Create React App, React Router DOM, Axios, JavaScript, CSS |
+| Backend | Node.js, Express, Mongoose, JWT, bcrypt, Multer, CORS, dotenv, express-rate-limit |
+| Database | MongoDB |
+| Development | npm, Nodemon |
 
-## Environment Files
+## Architecture
 
-Backend environment values belong in `Backend/.env`, based on `Backend/.env.example`. Set `MONGO_URI` to your own MongoDB URI and `JWT_SECRET` to a random secret of at least 32 characters. Set `DEV_ADMIN_PASSWORD` to a private development-only password; this login is disabled in production. The frontend optionally reads `REACT_APP_API_URL` from `Frontend/.env`; it defaults to `http://localhost:5000/api`.
+The frontend is a single-page React application. It calls the Express REST API with Axios; protected requests include a JWT. The API validates roles and ownership before accessing MongoDB through Mongoose. Resume files are stored by the backend and served only to authorized users.
 
-Never commit `.env` files or secrets to GitHub.
+```mermaid
+flowchart LR
+    Browser["React SPA<br/>React Router + Axios"] -->|"HTTP / JSON + JWT"| API["Express REST API<br/>Auth, jobs, applications, admin"]
+    API -->|"Mongoose"| DB[("MongoDB")]
+    API -->|"Multer uploads"| Files["Backend/uploads<br/>Resume files"]
+```
 
-## Running Locally
+```text
+Frontend/
+  src/                 React pages, auth context, API client, and CSS
+  public/              HTML entry point, app manifest, and branding
+Backend/
+  routes/              Authentication, jobs, applications, and admin endpoints
+  middleware/          Authentication, validation, errors, and uploads
+  models/              User, job, and application schemas
+  config/              MongoDB connection
+  uploads/             Runtime resume storage (not committed)
+```
 
-Install dependencies and start each project in a separate terminal:
+## Requirements
+
+- Node.js 18 or newer and npm.
+- A MongoDB connection string available locally. Configure it in `Backend/.env`; never commit that file.
+
+## Setup
+
+Run these commands from the project root in PowerShell:
 
 ```powershell
-cd Backend
+Set-Location Backend
 npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Open `Backend/.env` and set:
+
+- `MONGO_URI` — your MongoDB connection string.
+- `JWT_SECRET` — a private random secret of at least 32 characters. Generate one with:
+  ```powershell
+  node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+  ```
+- `DEV_ADMIN_PASSWORD` — a private password for local development admin access. The development admin login is disabled in production.
+
+Install frontend dependencies in a second terminal:
+
+```powershell
+Set-Location Frontend
+npm ci
+```
+
+The frontend API URL defaults to `http://localhost:5000/api`. To change it, set `REACT_APP_API_URL` in `Frontend/.env`.
+
+## Run the application
+
+Start the backend in one terminal:
+
+```powershell
+Set-Location Backend
 npm run dev
 ```
 
+Start the frontend in another terminal:
+
 ```powershell
-cd Frontend
-npm ci
+Set-Location Frontend
 npm start
 ```
 
-## Local URLs
+Open `http://localhost:3000`. The backend listens on `http://localhost:5000`; its health endpoint is `http://localhost:5000/api/health`.
 
-- Frontend: http://localhost:3000
-- Backend: http://localhost:5000
+## Short demonstration
+
+1. Register a recruiter account and publish a job.
+2. Register a job seeker, find that listing, and submit an application with an optional resume.
+3. Sign in as the recruiter to review the applicant and change the application status.
+4. Sign in with the locally configured development admin account to manage user roles or remove job listings.
+
+No screenshots are included yet; the steps above provide a quick end-to-end demo.
+
+## AI development experience
+
+CodeZero was used as an AI-assisted engineering workspace to understand the repository, plan work, delegate implementation to an agent, and inspect Git changes. The project work included:
+
+1. Indexed the project and explored the code graph to understand how the React frontend, Express API, routes, and Mongoose models fit together.
+2. Planned implementation as separate backend API, frontend workflow, and integration-verification tasks.
+3. Used a CodeZero agent to build authentication, role checks, job and application APIs, and recruiter/admin workflows.
+4. Used a CodeZero agent to build the React job search, account, application, recruiter, and admin screens.
+5. Used CodeZero Git features to inspect repository changes and branch/history while preparing the project for GitHub.
+
+Generated code and changes should still be reviewed and verified; AI assistance does not replace testing.
+
+## Environment and security
+
+- Keep `Backend/.env` and any other `.env` files private; `.gitignore` excludes them.
+- `Backend/.env.example` contains placeholders only. Replace them in your local `.env`.
+- Development admin access is backend-only and must not be used in production.
